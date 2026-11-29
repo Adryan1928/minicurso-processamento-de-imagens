@@ -88,7 +88,8 @@ O backend precisa estar em execução antes de usar o envio de imagens pelo apli
 ```bash
 cd mobile
 npm install
-npx expo start
+cp .env.template .env # configure a URL da API
+npm run start
 ```
 
 Depois, escolha como abrir o app:
@@ -96,21 +97,6 @@ Depois, escolha como abrir o app:
 - **Celular físico com Expo Go:** escaneie o QR code mostrado no terminal. O celular e o computador que executa o backend devem estar na mesma rede.
 - **Emulador Android:** pressione `a` no terminal do Expo ou execute `npm run android` (requer Android Studio e um emulador configurado).
 - **Simulador iOS:** pressione `i` ou execute `npm run ios` (requer macOS e Xcode).
-- **Web:** execute `npm run web`.
-
-O modo Web pode não conseguir chamar a API pelo navegador: o backend não configura CORS. O fluxo recomendado para testar a integração é Expo Go ou um simulador nativo.
-
-### Configurar o endereço do backend no mobile
-
-O endereço da API está atualmente definido como `http://10.112.4.243:8000` em `mobile/utils/request.ts` e `mobile/app/index.tsx`. Antes de testar em outro ambiente, substitua esse endereço nos dois arquivos pelo endereço acessível a partir do cliente:
-
-- **Celular físico:** use o endereço IP local do computador na rede Wi-Fi, por exemplo `http://192.168.1.10:8000`.
-- **Emulador Android padrão:** use `http://10.0.2.2:8000` para acessar o computador hospedeiro.
-- **Simulador iOS:** normalmente é possível usar `http://localhost:8000`.
-
-Se o celular não conseguir conectar, confirme que ambos estão na mesma rede, que o backend foi iniciado com `--host 0.0.0.0` e que o firewall permite conexões na porta `8000`.
-
-O fluxo do app usa a imagem de exemplo incluída, permite desenhar regiões e envia cada região como área preenchida para processamento. A tela exibe a imagem retornada pela API.
 
 ## 4. Rodar tudo em conjunto
 
@@ -124,6 +110,6 @@ O projeto OpenCV é independente: seus testes podem ser executados separadamente
 
 ## Verificações disponíveis
 
-- OpenCV: `python -m unittest discover -s tests -v` (executado dentro de `open-cv/`).
+- OpenCV: `python -m unittest discover` (executado dentro de `open-cv/`).
 - Mobile: `npm run lint` (executado dentro de `mobile/`).
 - Backend: não há suíte de testes automatizados configurada no repositório; a API pode ser explorada pelo Swagger em `/docs`.
