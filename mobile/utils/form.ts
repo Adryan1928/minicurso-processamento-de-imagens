@@ -6,7 +6,13 @@ export function toFormData(data: object) {
   for (const [key, value] of Object.entries(data)) {
     if (typeof value === "string") {
       formData.append(key, value);
-    } else {
+    } else if (
+      value &&
+      typeof value === "object" &&
+      "uri" in value &&
+      "name" in value &&
+      "type" in value
+    ) {
       formData.append(key, value as unknown as Blob);
     }
   }

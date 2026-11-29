@@ -4,9 +4,10 @@ import { IconButton } from "react-native-paper";
 
 interface MenuProps {
   onSave: () => void;
+  onDelete: () => void;
 }
 
-export function Menu({ onSave }: MenuProps) {
+export function Menu({ onSave, onDelete }: MenuProps) {
   const { tool, setTool } = useDrawContext();
 
   return (
@@ -35,6 +36,7 @@ export function Menu({ onSave }: MenuProps) {
       <MenuItem
         icon="delete"
         onPress={() => {
+          onDelete();
           setTool('delete');
         }}
         selected={tool === 'delete'}

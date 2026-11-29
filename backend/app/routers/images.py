@@ -46,10 +46,6 @@ async def upload_image(
     except json.JSONDecodeError:
         raise HTTPException(status_code=400, detail="Invalid JSON format for areas")
     
-    
-
-    print(areas)
-
     contents = await image.read()
     np_img = cv2.imdecode(np.frombuffer(contents, np.uint8), cv2.IMREAD_COLOR)
 

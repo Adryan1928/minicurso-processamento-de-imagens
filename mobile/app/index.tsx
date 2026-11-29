@@ -92,13 +92,6 @@ export default function HomeScreen() {
     load();
   }, []);
 
-  useEffect(() => {
-    if (tool === "delete") {
-      setPaths([]);
-    }
-  }, [tool]);
-  
-
   useDerivedValue(() => {
     if (!skImage) return;
 
@@ -223,7 +216,7 @@ export default function HomeScreen() {
           </View>
         ) : (
           <View style={{ alignItems: "center" }}>
-            <Menu onSave={onSave} />
+            <Menu onSave={onSave} onDelete={() => setPaths([])} />
           </View>
         )}
       </View>

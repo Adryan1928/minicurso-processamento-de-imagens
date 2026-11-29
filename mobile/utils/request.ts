@@ -39,11 +39,6 @@ const request = axios.create({
   withCredentials: true,
 });
 
-request.interceptors.request.use(async (config) => {
-
-  return config;
-});
-
 export default {
   get: <T>(url: string, config?: AxiosRequestConfig<unknown>) =>
     request.get<T>(url, config).then(onSuccess, onError),

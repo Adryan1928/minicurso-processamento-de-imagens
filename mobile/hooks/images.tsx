@@ -22,6 +22,9 @@ export const useUploadImage = () => useMutation({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QueryKeys.all });
     },
+      onError: (error) => {
+        console.error("[Upload] Image upload failed", error);
+      },
   });
 
 
