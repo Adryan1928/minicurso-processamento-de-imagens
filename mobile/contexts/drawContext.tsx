@@ -1,6 +1,4 @@
-import { SkImage, Skia, useImage } from "@shopify/react-native-skia";
-import { createContext, useContext, useState, useCallback, useEffect } from "react";
-import { Image } from "react-native";
+import { createContext, useContext, useState } from "react";
 
 type Mode = "view" | "editing" | "selectImage";
 type Tool = "view" | "createPolygon" | "draw" | "delete";

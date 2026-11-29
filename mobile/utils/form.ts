@@ -1,11 +1,15 @@
 import { Media } from "@/services/images";
 import { SkImage, SkPath } from "@shopify/react-native-skia";
 
-export function toFormData(data: Record<string, any>) {
+export function toFormData(data: object) {
   const formData = new FormData();
-  Object.keys(data).forEach((key) => {
-    formData.append(key, data[key]);
-  });
+  for (const [key, value] of Object.entries(data)) {
+    if (typeof value === "string") {
+      formData.append(key, value);
+    } else {
+      formData.append(key, value as unknown as Blob);
+    }
+  }
   return formData;
 }
 
@@ -31,7 +35,6 @@ export type Point = {
 export function pathToPoints(path: SkPath) {
   "worklet";
 
-  path.simplify();
   const pointsLength = path.countPoints();
   const points: Point[] = [];
   for (let i = 0; i < pointsLength; i++) {

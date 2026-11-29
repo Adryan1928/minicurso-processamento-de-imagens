@@ -1,5 +1,8 @@
 import axios, { AxiosError, AxiosRequestConfig, isAxiosError } from "axios";
 
+export const API_BASE_URL =
+  process.env.EXPO_PUBLIC_API_URL ?? "http://10.112.4.243:8000";
+
 export interface ResponseWrapper<T> {
   status: string;
   data: T;
@@ -19,7 +22,10 @@ function onError(error: Error | AxiosError) {
 
     const { response } = error;
     if (process.env.NODE_ENV === "development") {
-      delete (response as any).data.image;
+      if (typeof response.data === "object" && response.data !== null) {
+        const responseData = response.data as Record<string, unknown>;
+        delete responseData.image;
+      }
       console.log("~~~~~~~~~~~~~~~ Request error ~~~~~~~~~~~~~~~");
       console.log(JSON.stringify(response, null, 2));
     }
@@ -28,8 +34,7 @@ function onError(error: Error | AxiosError) {
 }
 
 const request = axios.create({
-  // baseURL: process.env.API_URL,
-  baseURL: "http://10.112.4.243:8000",
+  baseURL: API_BASE_URL,
   responseType: "json",
   withCredentials: true,
 });
@@ -40,16 +45,16 @@ request.interceptors.request.use(async (config) => {
 });
 
 export default {
-  get: <T>(url: string, config?: AxiosRequestConfig<any>) =>
+  get: <T>(url: string, config?: AxiosRequestConfig<unknown>) =>
     request.get<T>(url, config).then(onSuccess, onError),
-  delete: <T>(url: string, config?: AxiosRequestConfig<any>) =>
+  delete: <T>(url: string, config?: AxiosRequestConfig<unknown>) =>
     request.delete<T>(url, config).then(onSuccess, onError),
-  post: <T>(url: string, data?: any, config?: AxiosRequestConfig<any>) =>
+  post: <T>(url: string, data?: unknown, config?: AxiosRequestConfig<unknown>) =>
     request.post<T>(url, data, config).then(onSuccess, onError),
-  put: <T>(url: string, data: any, config?: AxiosRequestConfig<any>) =>
+  put: <T>(url: string, data: unknown, config?: AxiosRequestConfig<unknown>) =>
     request.put<T>(url, data, config).then(onSuccess, onError),
-  patch: <T>(url: string, data: any, config?: AxiosRequestConfig<any>) =>
+  patch: <T>(url: string, data: unknown, config?: AxiosRequestConfig<unknown>) =>
     request.patch<T>(url, data, config).then(onSuccess, onError),
-  postForm: <T>(url: string, data: any, config?: AxiosRequestConfig<any>) =>
+  postForm: <T>(url: string, data: unknown, config?: AxiosRequestConfig<unknown>) =>
     request.postForm<T>(url, data, config).then(onSuccess, onError),
 };

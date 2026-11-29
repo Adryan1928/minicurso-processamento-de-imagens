@@ -2,15 +2,16 @@ import { StyleSheet, View, StatusBar, Image as ImgRN } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button, Text } from "react-native-paper";
 import { Canvas, Image, SkSize, Skia, Path, SkPath, SkImage } from "@shopify/react-native-skia";
-import { useSharedValue, useDerivedValue, runOnJS } from "react-native-reanimated";
+import { useSharedValue, useDerivedValue } from "react-native-reanimated";
 import { useDrawContext } from "@/contexts/drawContext";
 import { Menu } from "@/components/menu";
-import { GestureDetector, Gesture, GestureHandlerRootView } from "react-native-gesture-handler";
+import { GestureDetector, usePanGesture, GestureHandlerRootView } from "react-native-gesture-handler";
 import { useCallback, useEffect, useState } from "react";
 import { useUploadImage } from "@/hooks/images";
 import { pathToPoints, skImageToMedia } from "@/utils/form";
+import { API_BASE_URL } from "@/utils/request";
 
-const defaultImage = require("../assets/images/background-image.png");
+const defaultImage = require("../assets/images/background-image.png") as number;
 
 export default function HomeScreen() {
   const { mode, setMode, tool } = useDrawContext();
@@ -25,25 +26,26 @@ export default function HomeScreen() {
   const imageYOffset = useSharedValue(0);
   const canvasImageRatio = useSharedValue(1);
 
-  const currentPath = useSharedValue<SkPath>(Skia?.Path?.Make() ?? null);
+  const currentPathBuilder = useSharedValue(Skia.PathBuilder.Make());
+  const currentPath = useSharedValue<SkPath>(Skia.Path.Make());
 
   const uploadImageMutation = useUploadImage();
 
-  const savePath = useCallback(() => {
-    const newPath = Skia.Path.Make();
-    newPath.addPath(currentPath.value);
+  const savePath = useCallback((newPath: SkPath) => {
     setPaths((prevPaths) => [...prevPaths, newPath]);
-    currentPath.value.reset();
-  }, [setPaths, currentPath]);
+  }, []);
 
-  async function loadSkImage(source: any, defaultImage: boolean = false): Promise<SkImage | null> {
+  async function loadSkImage(source: string | number): Promise<SkImage | null> {
     try {
-      let asset = {uri: source};
-      if(defaultImage) {
-        asset = ImgRN.resolveAssetSource(source);
-      }
+      const uri = typeof source === "string"
+        ? source
+        : ImgRN.resolveAssetSource(source)?.uri;
+      if (!uri) return null;
 
-      const response = await fetch(asset.uri);
+      const response = await fetch(uri);
+      if (!response.ok) {
+        throw new Error(`Falha ao carregar imagem (${response.status})`);
+      }
       const buffer = await response.arrayBuffer();
       const skData = Skia.Data.fromBytes(new Uint8Array(buffer));
       return Skia.Image.MakeImageFromEncoded(skData) ?? null;
@@ -70,7 +72,7 @@ export default function HomeScreen() {
     {
       onSuccess: (result) => {
         setPaths([]);
-        loadSkImage(`http://10.112.4.243:8000${result.data.url}`, false).then((loadedImg) => {
+        loadSkImage(`${API_BASE_URL}${result.data.url}`).then((loadedImg) => {
           if (loadedImg) {
             setSkImage(loadedImg);
           }
@@ -84,11 +86,17 @@ export default function HomeScreen() {
 
   useEffect(() => {
     async function load() {
-      const img = await loadSkImage(defaultImage, true);
+      const img = await loadSkImage(defaultImage);
       setSkImage(img);
     }
     load();
   }, []);
+
+  useEffect(() => {
+    if (tool === "delete") {
+      setPaths([]);
+    }
+  }, [tool]);
   
 
   useDerivedValue(() => {
@@ -123,12 +131,12 @@ export default function HomeScreen() {
   });
 
 
-  const drawGesture = Gesture.Pan()
-    .runOnJS(true)
-    .minDistance(0)
-    .hitSlop({ top: 0, bottom: 0, left: 0, right: 0 })
-    .enabled(tool === "draw")
-    .onBegin(({ x, y }) => {
+  const drawGesture = usePanGesture({
+    runOnJS: true,
+    minDistance: 0,
+    hitSlop: 0,
+    enabled: tool === "draw",
+    onBegin: ({ x, y }) => {
       const xClamped = Math.max(
         imageXOffset.value,
         Math.min(x, imageXOffset.value + imageWidth.value)
@@ -139,10 +147,11 @@ export default function HomeScreen() {
         Math.min(y, imageYOffset.value + imageHeight.value)
       );
 
-      currentPath.value.reset();
-      currentPath.value.moveTo(xClamped, yClamped);
-    })
-    .onChange(({ x, y, translationX, translationY }) => {
+      currentPathBuilder.value.reset();
+      currentPathBuilder.value.moveTo(xClamped, yClamped);
+      currentPath.value = currentPathBuilder.value.build();
+    },
+    onUpdate: ({ x, y }) => {
       const xClamped = Math.max(
         imageXOffset.value,
         Math.min(x, imageXOffset.value + imageWidth.value)
@@ -153,12 +162,17 @@ export default function HomeScreen() {
         Math.min(y, imageYOffset.value + imageHeight.value)
       );
 
-      currentPath.value.lineTo(xClamped, yClamped);
-    })
-    .onFinalize(() => {
-      currentPath.value.close();
-      runOnJS(savePath)();
-    });
+      currentPathBuilder.value.lineTo(xClamped, yClamped);
+      currentPath.value = currentPathBuilder.value.build();
+    },
+    onFinalize: () => {
+      currentPathBuilder.value.close();
+      const finishedPath = currentPathBuilder.value.build();
+      savePath(finishedPath);
+      currentPathBuilder.value.reset();
+      currentPath.value = Skia.Path.Make();
+    },
+  })
 
   if (!skImage) {
     return (
@@ -193,7 +207,7 @@ export default function HomeScreen() {
                   color="#000"
                 />
               ))}
-              <Path path={currentPath} style="stroke" strokeWidth={4} color="#37607050" />
+              <Path path={currentPath} style="stroke" strokeWidth={4} color="#376070" />
             </Canvas>
           </GestureDetector>
         </GestureHandlerRootView>

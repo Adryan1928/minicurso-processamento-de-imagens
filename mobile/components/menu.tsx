@@ -61,6 +61,7 @@ export function MenuItem({ icon, onPress, selected }: MenuItemProps) {
       icon={icon}
       onPress={onPress}
       style={[styles.MenuItem, selected && { backgroundColor: '#c5c5c5' }]}
+      iconColor={'#000'}
     />
   );
 }

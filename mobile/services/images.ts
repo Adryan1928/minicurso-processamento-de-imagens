@@ -1,5 +1,5 @@
+import request, {API_BASE_URL} from "@/utils/request";
 import { toFormData } from "@/utils/form";
-import request from "@/utils/request";
 
 export type Media = {
   uri: string;
