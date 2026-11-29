@@ -25,7 +25,7 @@ export default function HomeScreen() {
   const imageYOffset = useSharedValue(0);
   const canvasImageRatio = useSharedValue(1);
 
-  const currentPath = useSharedValue<SkPath>(Skia.Path.Make());
+  const currentPath = useSharedValue<SkPath>(Skia?.Path?.Make() ?? null);
 
   const uploadImageMutation = useUploadImage();
 

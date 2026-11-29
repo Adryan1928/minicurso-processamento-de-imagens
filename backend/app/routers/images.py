@@ -17,6 +17,18 @@ router = APIRouter()
 MEDIA_DIR = "app/media/"
 os.makedirs(MEDIA_DIR, exist_ok=True)
 
+@router.get("/images/", response_model=List[ImageResponse])
+def list_images(session: Session = Depends(get_session)):
+    items = session.query(ImageItem).all()
+    return [
+        ImageResponse(
+            id=item.id,
+            filename=item.filename,
+            url=f"/media/{item.filename}"
+        )
+        for item in items
+    ]
+
 
 @router.post("/images/", response_model=ImageResponse)
 async def upload_image(
@@ -29,7 +41,12 @@ async def upload_image(
 
     file_path = f"{MEDIA_DIR}/{filename}"
 
-    areas = [AreaDataFormat(**area) for area in json.loads(areas)]
+    try:
+        areas = [AreaDataFormat(**area) for area in json.loads(areas)]
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Invalid JSON format for areas")
+    
+    
 
     print(areas)
 
