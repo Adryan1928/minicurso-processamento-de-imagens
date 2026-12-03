@@ -1,35 +1,37 @@
 import { useDrawContext } from "@/contexts/drawContext";
+import type { Tool } from "@/contexts/drawContext";
 import { StyleSheet, View } from "react-native";
 import { IconButton } from "react-native-paper";
 
 interface MenuProps {
   onSave: () => void;
   onDelete: () => void;
+  onToolChange: (tool: Tool) => void;
 }
 
-export function Menu({ onSave, onDelete }: MenuProps) {
-  const { tool, setTool } = useDrawContext();
+export function Menu({ onSave, onDelete, onToolChange }: MenuProps) {
+  const { tool } = useDrawContext();
 
   return (
     <View style={styles.container}>
       <MenuItem
         icon="eye"
         onPress={() => {
-          setTool('view');
+          onToolChange('view');
         }}
         selected={tool === 'view'}
       />
       <MenuItem
         icon="draw"
         onPress={() => {
-          setTool('draw');
+          onToolChange('draw');
         }}
         selected={tool === 'draw'}
       />
       <MenuItem
         icon="shape-polygon-plus"
         onPress={() => {
-          setTool('createPolygon');
+          onToolChange('createPolygon');
         }}
         selected={tool === 'createPolygon'}
       />
@@ -37,7 +39,7 @@ export function Menu({ onSave, onDelete }: MenuProps) {
         icon="delete"
         onPress={() => {
           onDelete();
-          setTool('delete');
+          onToolChange('delete');
         }}
         selected={tool === 'delete'}
       />
@@ -45,7 +47,7 @@ export function Menu({ onSave, onDelete }: MenuProps) {
         icon="content-save"
         onPress={() => {
           onSave();
-          setTool('view');
+          onToolChange('view');
         }}
       /> 
     </View>

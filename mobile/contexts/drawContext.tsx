@@ -1,7 +1,7 @@
 import { createContext, useContext, useState } from "react";
 
 type Mode = "view" | "editing" | "selectImage";
-type Tool = "view" | "createPolygon" | "draw" | "delete";
+export type Tool = "view" | "createPolygon" | "draw" | "delete";
 
 interface DrawContextType {
   mode: Mode;
